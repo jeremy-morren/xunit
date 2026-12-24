@@ -61,6 +61,7 @@ public class CommandLineOptionsProviderTests
 			("fail-skips", assembly => assembly.Configuration.FailSkips),
 			("fail-warns", assembly => assembly.Configuration.FailTestsWithWarnings),
 			("pre-enumerate-theories", assembly => assembly.Configuration.PreEnumerateTheories),
+			("mtp-hide-not-run", assembly => assembly.Configuration.MtpHideNotRun),
 			("show-live-output", assembly => assembly.Configuration.ShowLiveOutput),
 			("stop-on-fail", assembly => assembly.Configuration.StopOnFail),
 			("xunit-diagnostics", assembly => assembly.Configuration.DiagnosticMessages),

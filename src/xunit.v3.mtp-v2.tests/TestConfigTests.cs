@@ -209,6 +209,7 @@ public class TestConfigTests
 			(TestConfig.Keys.FailWarns, assembly => assembly.Configuration.FailTestsWithWarnings),
 			(TestConfig.Keys.InternalDiagnosticMessages, assembly => assembly.Configuration.InternalDiagnosticMessages),
 			(TestConfig.Keys.PreEnumerateTheories, assembly => assembly.Configuration.PreEnumerateTheories),
+			(TestConfig.Keys.MtpHideNotRun, assembly => assembly.Configuration.MtpHideNotRun),
 			(TestConfig.Keys.ShowLiveOutput, assembly => assembly.Configuration.ShowLiveOutput),
 			(TestConfig.Keys.StopOnFail, assembly => assembly.Configuration.StopOnFail),
 			(TestConfig.Keys.SynchronousReporting, assembly => assembly.Configuration.SynchronousMessageReporting),

@@ -579,6 +579,31 @@ public static class TestPlatformExecutionMessageSinkTests
 				var skipped = testNode.Properties.Single<SkippedTestNodeStateProperty>();
 				Assert.Equal("Not run (due to explicit test filtering)", skipped.Explanation);
 			}
+
+			[Fact]
+			public static void HideNotRun_ReportsNothing()
+			{
+				var classUnderTest = TestableTestPlatformExecutionMessageSink.Create(explicitOption: ExplicitOption.Only, hideNotRun: true);
+				SendStartingMessages(classUnderTest);
+
+				classUnderTest.OnMessage(TestData.TestNotRun());
+				classUnderTest.OnMessage(TestData.TestFinished());
+
+				Assert.Empty(classUnderTest.TestNodeMessageBus.PublishedData);
+			}
+
+			[Fact]
+			public static void HideNotRun_StillReportsTestsThatRun()
+			{
+				var classUnderTest = TestableTestPlatformExecutionMessageSink.Create(explicitOption: ExplicitOption.Off, hideNotRun: true);
+				SendStartingMessages(classUnderTest);
+
+				classUnderTest.OnMessage(TestData.TestPassed());
+				classUnderTest.OnMessage(TestData.TestFinished());
+
+				var testNode = AssertStandardMetadata(classUnderTest);
+				Assert.Single(testNode.Properties.OfType<PassedTestNodeStateProperty>());
+			}
 		}
 
 		[Theory]
@@ -911,8 +936,10 @@ public static class TestPlatformExecutionMessageSinkTests
 		SpyTestPlatformOutputDevice outputDevice,
 		IConfiguration configuration,
 		bool showLiveOutput,
-		bool serverMode) :
-			TestPlatformExecutionMessageSink(innerSink, assemblyFullName, sessionUid, testNodeMessageBus, trxCapability, outputDevice, configuration, showLiveOutput, serverMode)
+		bool serverMode,
+		ExplicitOption explicitOption,
+		bool hideNotRun) :
+			TestPlatformExecutionMessageSink(innerSink, assemblyFullName, sessionUid, testNodeMessageBus, trxCapability, outputDevice, configuration, showLiveOutput, serverMode, explicitOption, hideNotRun)
 	{
 		public SpyMessageSink InnerSink { get; } = innerSink;
 		public SpyTestPlatformOutputDevice OutputDevice { get; } = outputDevice;
@@ -922,7 +949,9 @@ public static class TestPlatformExecutionMessageSinkTests
 			bool trxEnabled = false,
 			bool showLiveOutput = false,
 			bool serverMode = false,
-			string? resultsPath = null) =>
-				new(SpyMessageSink.Capture(), "test-assembly", new(), new(), new(trxEnabled), new(), Mocks.MicrosoftTestingPlatform.Configuration(resultsPath), showLiveOutput, serverMode);
+			string? resultsPath = null,
+			ExplicitOption explicitOption = ExplicitOption.Off,
+			bool hideNotRun = false) =>
+				new(SpyMessageSink.Capture(), "test-assembly", new(), new(), new(trxEnabled), new(), Mocks.MicrosoftTestingPlatform.Configuration(resultsPath), showLiveOutput, serverMode, explicitOption, hideNotRun);
 	}
 }

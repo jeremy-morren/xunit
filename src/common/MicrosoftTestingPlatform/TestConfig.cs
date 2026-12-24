@@ -98,6 +98,10 @@ public static class TestConfig
 		if (Enum.TryParse<TestMethodDisplayOptions>(methodDisplayOptionsString, ignoreCase: true, out var methodDisplayOptions))
 			projectAssembly.Configuration.MethodDisplayOptions = methodDisplayOptions;
 
+		var mtpHideNotRunString = configuration[Keys.MtpHideNotRun];
+		if (TryParseBool(mtpHideNotRunString, out var mtpHideNotRun))
+			projectAssembly.Configuration.MtpHideNotRun = mtpHideNotRun;
+
 		var parallelAlgorithmString = configuration[Keys.ParallelAlgorithm];
 		if (Enum.TryParse<ParallelAlgorithm>(parallelAlgorithmString, ignoreCase: true, out var parallelAlgorithm))
 			projectAssembly.Configuration.ParallelAlgorithm = parallelAlgorithm;
@@ -191,6 +195,8 @@ public static class TestConfig
 		public const string MethodDisplay = "xUnit:methodDisplay";
 		/// <summary/>
 		public const string MethodDisplayOptions = "xUnit:methodDisplayOptions";
+		/// <summary/>
+		public const string MtpHideNotRun = "xUnit:mtpHideNotRun";
 		/// <summary/>
 		public const string ParallelAlgorithm = "xUnit:parallelAlgorithm";
 		/// <summary/>

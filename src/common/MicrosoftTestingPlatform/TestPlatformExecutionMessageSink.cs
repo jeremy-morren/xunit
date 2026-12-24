@@ -23,6 +23,9 @@ namespace Xunit.MicrosoftTestingPlatform;
 /// <param name="configuration">The MTP configuration</param>
 /// <param name="showLiveOutput">A flag to indicate whether live output should be shown</param>
 /// <param name="serverMode">A flag to indicate if we're running in server mode (inside Test Explorer)</param>
+/// <param name="explicitOption">The option that decides which tests are run, based on whether they are explicit</param>
+/// <param name="hideNotRun">A flag to indicate whether tests which are not run (because of <paramref name="explicitOption"/>)
+/// should be hidden (not reported to MTP at all); if not, then they are reported as skipped to MTP</param>
 /// <remarks>
 /// This class is an implementation detail for Microsoft.Testing.Platform that is public for testing purposes.
 /// Use this class at your own risk, as breaking changes may occur as needed.
@@ -37,7 +40,9 @@ public class TestPlatformExecutionMessageSink(
 	IOutputDevice outputDevice,
 	IConfiguration configuration,
 	bool showLiveOutput,
-	bool serverMode) :
+	bool serverMode,
+	ExplicitOption explicitOption,
+	bool hideNotRun) :
 		OutputDeviceDataProducerBase("execution message sink", "fa7e6681-c892-4741-9980-724bd818f1f1"), IMessageSink, IDataProducer
 {
 	readonly MessageMetadataCache metadataCache = new();
@@ -331,12 +336,25 @@ public class TestPlatformExecutionMessageSink(
 		errorNode.SendUpdate(this, sessionUid, testNodeMessageBus);
 	}
 
+	bool WillRun(ITestStarting testStarting) =>
+		explicitOption switch
+		{
+			ExplicitOption.Off => !testStarting.Explicit,
+			ExplicitOption.Only => testStarting.Explicit,
+			_ => true,
+		};
+
 	void SendTestNodeUpdate(ITestMessage testMessage)
 	{
 		// If we're running inside Visual Studio, we don't want to report the test as skipped,
 		// because we want their UI to continue to say "not run" (or report the last run status).
 		// We only way to report the test as skipped when running from non-server mode ("dotnet test").
-		if (serverMode && testMessage is ITestNotRun)
+		if (testMessage is ITestNotRun && (serverMode || hideNotRun))
+			return;
+
+		// MTP has no way to retract a test that was reported as in progress, so when we're not going to report
+		// the result of a test that won't be run, then we can't report that it started, either.
+		if (!serverMode && hideNotRun && testMessage is ITestStarting starting && !WillRun(starting))
 			return;
 
 		var testStarting = testMessage as ITestStarting;

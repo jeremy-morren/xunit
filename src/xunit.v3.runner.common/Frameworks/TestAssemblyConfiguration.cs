@@ -231,6 +231,19 @@ public class TestAssemblyConfiguration
 	public TestMethodDisplayOptions MethodDisplayOptionsOrDefault => MethodDisplayOptions ?? TestMethodDisplayOptions.None;
 
 	/// <summary>
+	/// Gets or sets a flag indicating whether tests that are not run (because of <see cref="ExplicitOption"/>)
+	/// are hidden, rather than reported as skipped to Microsoft Testing Platform (when running in command line mode).
+	/// </summary>
+	public bool? MtpHideNotRun { get; set; }
+
+	/// <summary>
+	/// Gets a flag indicating whether tests that are not run (because of <see cref="ExplicitOption"/>)
+	/// are hidden, rather than reported as skipped to Microsoft Testing Platform (when running in command line mode).
+	/// If the flag is not set, returns the default value (<see langword="false"/>).
+	/// </summary>
+	public bool MtpHideNotRunOrDefault => MtpHideNotRun ?? false;
+
+	/// <summary>
 	/// Gets or sets the algorithm to be used for parallelization.
 	/// </summary>
 	public ParallelAlgorithm? ParallelAlgorithm { get; set; }

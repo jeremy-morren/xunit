@@ -85,6 +85,11 @@ public sealed class CommandLineOptionsProvider() :
 			                                         X + 2 hex digits (i.e., 'X2C' becomes ',')
 			                                         U + 4 hex digits (i.e., 'U0192' becomes 'ƒ')
 			""", ArgumentArity.OneOrMore, OnMethodDisplayOptions) },
+		{ "mtp-hide-not-run", ("""
+			Hide tests that are not run (because of the 'explicit' option) from Microsoft Testing Platform.
+			    off - report tests that are not run as skipped to MTP [default]
+			    on  - do not report tests that are not run to MTP
+			""", ArgumentArity.ExactlyOne, OnMtpHideNotRun) },
 		{ "parallel", ("""
 			Change test parallelization.
 			    none        - turn off parallelization
@@ -423,6 +428,9 @@ public sealed class CommandLineOptionsProvider() :
 				options.AssemblyConfig.MethodDisplayOptions |= ParseEnum(argument, TestMethodDisplayOptions.ValidValues);
 		}
 	}
+
+	static void OnMtpHideNotRun(ParseOptions options) =>
+		options.AssemblyConfig.MtpHideNotRun = ParseOnOff(options.Arguments[0]);
 
 	static void OnParallel(ParseOptions options) =>
 		options.AssemblyConfig.ParallelMode = options.Arguments[0].ToUpperInvariant() switch
